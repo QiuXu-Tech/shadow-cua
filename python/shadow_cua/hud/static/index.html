@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Shadow-CUA // Zero-Interference Control Console</title>
+  <style>
+    :root {
+      --bg: #080b10;
+      --panel: #0f151e;
+      --panel-elev: #141c27;
+      --border: #1e2a3a;
+      --text: #e6edf5;
+      --muted: #7f91a8;
+      --emerald: #10e392;
+      --emerald-dim: rgba(16, 227, 146, 0.14);
+      --cyan: #38bdf8;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --red-dim: rgba(239, 68, 68, 0.16);
+      --mono: "Cascadia Code", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      background: var(--bg); color: var(--text);
+      font-family: var(--sans); font-size: 13px;
+      overflow: hidden;
+    }
+
+    .app {
+      display: grid;
+      grid-template-rows: 52px 1fr 68px;
+      height: 100vh;
+    }
+
+    /* Header */
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 16px;
+      background: #0b1017;
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 700; letter-spacing: 0.04em; font-size: 14px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 12px var(--emerald);
+    }
+    .sentinel {
+      display: flex; align-items: center; gap: 10px;
+      padding: 5px 12px; border-radius: 999px;
+      background: var(--emerald-dim);
+      border: 1px solid rgba(16, 227, 146, 0.35);
+      color: var(--emerald);
+      font-family: var(--mono); font-size: 11px; font-weight: 600;
+      white-space: nowrap;
+    }
+    .sentinel.alert {
+      background: var(--red-dim);
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #ff8080;
+    }
+    .v3-badge {
+      display: flex; align-items: center; gap: 6px;
+      padding: 5px 10px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--cyan);
+      font-family: var(--mono); font-size: 11px; font-weight: 600;
+      white-space: nowrap;
+    }
+    .v3-badge.alert {
+      background: var(--red-dim);
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #ff8080;
+    }
+    .controls-top {
+      display: flex; align-items: center; gap: 8px;
+      flex-wrap: nowrap;
+    }
+    #winSelect { max-width: 240px; }
+    select, input[type="text"], textarea, button {
+      background: var(--panel-elev);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-family: var(--sans); font-size: 12px;
+    }
+    button {
+      cursor: pointer; font-weight: 600;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    button:hover { border-color: var(--cyan); }
+    button.primary {
+      background: #0c3547; border-color: var(--cyan); color: #d8f4ff;
+    }
+    button.emerald {
+      background: rgba(16, 227, 146, 0.16); border-color: var(--emerald); color: var(--emerald);
+    }
+    button.danger {
+      background: var(--red-dim); border-color: var(--red); color: #ff8f8f;
+    }
+    button.amber {
+      background: rgba(245, 158, 11, 0.16); border-color: var(--amber); color: #fcd34d;
+    }
+    .ws-pill {
+      font-family: var(--mono); font-size: 11px; padding: 4px 8px;
+      border-radius: 4px; background: #1a2432; color: var(--muted);
+    }
+    .ws-pill.live { color: var(--emerald); }
+
+    /* Main Grid */
+    main {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 10px;
+      padding: 10px;
+      min-height: 0;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex; flex-direction: column;
+      min-height: 0; overflow: hidden;
+    }
+    .card-hdr {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.015);
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--muted);
+      gap: 8px;
+    }
+    .tab-group { display: flex; gap: 4px; }
+    .tab-btn {
+      padding: 3px 8px; font-size: 10px; text-transform: uppercase;
+      letter-spacing: 0.06em; background: transparent; border: 1px solid transparent;
+      color: var(--muted); border-radius: 4px;
+    }
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: var(--cyan);
+    }
+    .canvas-wrap {
+      position: relative; flex: 1;
+      display: flex; align-items: center; justify-content: center;
+      background: #05070b; min-height: 0; overflow: hidden;
+    }
+    canvas {
+      max-width: 100%; max-height: 100%;
+      image-rendering: auto;
+    }
+    .canvas-empty {
+      position: absolute; color: var(--muted);
+      font-family: var(--mono); font-size: 12px;
+      pointer-events: none;
+    }
+    .ocr-tooltip {
+      position: fixed;
+      display: none;
+      z-index: 9999;
+      pointer-events: none;
+      max-width: 320px;
+      padding: 6px 9px;
+      border-radius: 5px;
+      background: rgba(8, 13, 21, 0.96);
+      border: 1px solid rgba(56, 189, 248, 0.7);
+      color: #e6f7ff;
+      font-family: var(--mono);
+      font-size: 11px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+      white-space: pre-wrap;
+    }
+    .frame-meta {
+      display: flex; flex-wrap: wrap; gap: 12px; padding: 6px 12px;
+      border-top: 1px solid var(--border);
+      font-family: var(--mono); font-size: 11px; color: var(--muted);
+    }
+
+    /* Right column */
+    .right-col {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 10px;
+      min-height: 0;
+    }
+    .waterfall { padding: 10px 12px; display: flex; flex-direction: column; gap: 7px; }
+    .wf-row {
+      display: grid;
+      grid-template-columns: 62px 1fr 112px;
+      align-items: center; gap: 8px;
+      font-family: var(--mono); font-size: 11px;
+    }
+    .wf-track {
+      position: relative; height: 14px;
+      background: #0b1017; border-radius: 3px; overflow: hidden;
+      border: 1px solid #172130;
+    }
+    .wf-base {
+      position: absolute; left: 0; top: 0; bottom: 0;
+      background: rgba(245, 158, 11, 0.16);
+      border-right: 1px dashed rgba(245, 158, 11, 0.45);
+    }
+    .wf-live {
+      position: absolute; left: 0; top: 2px; bottom: 2px;
+      background: linear-gradient(90deg, #06b6d4, #10e392);
+      border-radius: 2px;
+      transition: width 0.25s ease;
+    }
+    .wf-val { text-align: right; color: var(--text); }
+    .wf-legend {
+      display: flex; justify-content: space-between;
+      font-family: var(--mono); font-size: 10px; color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Action Trace */
+    .trace-list {
+      flex: 1; overflow-y: auto; padding: 6px 10px;
+      font-family: var(--mono); font-size: 11px;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .trace-item {
+      display: grid; grid-template-columns: 48px 1fr 56px 20px;
+      gap: 6px; padding: 5px 8px; border-radius: 4px;
+      background: #0b1118; border: 1px solid #182230;
+      align-items: center;
+    }
+    .badge {
+      padding: 1px 5px; border-radius: 3px; font-size: 10px;
+      text-align: center; font-weight: 700; text-transform: uppercase;
+      background: #1a2a3f; color: var(--cyan);
+    }
+    .badge.ok { background: var(--emerald-dim); color: var(--emerald); }
+    .badge.fail { background: var(--red-dim); color: #ff8f8f; }
+
+    /* Quick Runner */
+    .runner-panel {
+      display: none; flex-direction: column; gap: 8px;
+      padding: 8px 10px; flex: 1; min-height: 0;
+    }
+    .runner-panel.active { display: flex; }
+    .runner-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .runner-input {
+      width: 100%; flex: 1; min-height: 92px; resize: none;
+      background: #080d14; font-family: var(--mono); font-size: 11px;
+      line-height: 1.4; color: #dbeafe;
+    }
+    .runner-output {
+      margin: 0; max-height: 110px; overflow-y: auto;
+      padding: 7px 9px; border-radius: 5px;
+      background: #060a10; border: 1px solid #182434;
+      font-family: var(--mono); font-size: 11px; color: var(--emerald);
+      white-space: pre-wrap; word-break: break-word;
+    }
+    .runner-output.err { color: #ff8f8f; border-color: rgba(239, 68, 68, 0.45); }
+
+    /* Approvals drawer */
+    .approvals { padding: 8px 12px; display: flex; flex-direction: column; gap: 8px; max-height: 160px; overflow-y: auto; }
+    .approval-card {
+      padding: 8px 10px; border-radius: 6px;
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .approval-actions { display: flex; gap: 6px; justify-content: flex-end; }
+    .muted { color: var(--muted); font-size: 11px; font-family: var(--mono); }
+
+    /* Bottom Dock */
+    footer {
+      display: flex; align-items: center; gap: 8px;
+      padding: 0 12px;
+      background: #0b1017;
+      border-top: 1px solid var(--border);
+    }
+    footer input[type="text"] {
+      flex: 1; padding: 10px 12px; font-size: 13px;
+      font-family: var(--mono);
+    }
+    .status-chip {
+      font-family: var(--mono); font-size: 11px; text-transform: uppercase;
+      padding: 6px 10px; border-radius: 5px;
+      background: #16202e; color: var(--cyan); min-width: 90px; text-align: center;
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>SHADOW-CUA</span>
+      <span class="muted">// HUD v3</span>
+    </div>
+    <div id="sentinel" class="sentinel">
+      0 CURSOR STEALS · 0 FOCUS STEALS · 0 CLIPBOARD MUTATIONS
+    </div>
+    <div id="v3Badge" class="v3-badge" title="ShadowCUA v3 telemetry: tree_source, OCR latency, zero-interference">
+      TREE: - · OCR: -ms · CLEAN
+    </div>
+    <div class="controls-top">
+      <select id="winSelect" title="Switch target window">
+        <option value="">Select window…</option>
+      </select>
+      <button id="refreshWinsBtn" title="Refresh window list">↻</button>
+      <button id="observeBtn" class="primary">Observe</button>
+      <label class="muted" style="display:flex;align-items:center;gap:4px;cursor:pointer;">
+        <input type="checkbox" id="somToggle" checked /> SoM
+      </label>
+      <label class="muted" style="display:flex;align-items:center;gap:4px;cursor:pointer;color:var(--cyan);">
+        <input type="checkbox" id="ocrToggle" /> OCR
+      </label>
+      <span id="wsPill" class="ws-pill">WS: CONNECTING</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="card-hdr">
+        <span>Live Shadow Preview</span>
+        <span id="targetLabel" class="muted">NO TARGET</span>
+      </div>
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="previewCanvas" width="960" height="540"></canvas>
+        <div id="canvasEmpty" class="canvas-empty">Select a window and click Observe to stream live background frames</div>
+      </div>
+      <div class="frame-meta">
+        <span id="metaBackend">backend: -</span>
+        <span id="metaTreeSource">tree_source: -</span>
+        <span id="metaRes">res: -</span>
+        <span id="metaCap">capture: -</span>
+        <span id="metaTree">tree: -</span>
+        <span id="metaOcr">ocr: -</span>
+        <span id="metaEls">elements: 0</span>
+      </div>
+    </section>
+
+    <div class="right-col">
+      <section class="card">
+        <div class="card-hdr">
+          <span>Latency Waterfall vs Legacy CUA</span>
+          <span id="speedupBadge" style="color:var(--emerald);">—</span>
+        </div>
+        <div class="waterfall" id="waterfall"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-hdr">
+          <div class="tab-group">
+            <button id="tabTrace" class="tab-btn active" type="button">Action Trace</button>
+            <button id="tabRunner" class="tab-btn" type="button">Steps / Macro Runner</button>
+          </div>
+          <span id="traceCount" class="muted">0 actions</span>
+        </div>
+        <div class="trace-list" id="traceList">
+          <div class="muted">Waiting for actions…</div>
+        </div>
+        <div class="runner-panel" id="runnerPanel">
+          <div class="runner-bar">
+            <select id="runnerMode" title="Runner mode">
+              <option value="run_steps">POST /api/run_steps</option>
+              <option value="parallel_steps">POST /api/parallel_steps</option>
+              <option value="macro_replay">POST /api/macro/replay</option>
+            </select>
+            <span id="runnerMeta" class="muted">ready</span>
+            <button id="runQuickBtn" class="emerald" type="button">Execute</button>
+          </div>
+          <textarea id="runnerInput" class="runner-input" spellcheck="false"></textarea>
+          <pre id="runnerOutput" class="runner-output">Result will appear here.</pre>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hdr">
+          <span>High-Risk Approval Drawer</span>
+          <span id="approvalCount" class="muted">0 pending</span>
+        </div>
+        <div class="approvals" id="approvals">
+          <div class="muted">No pending safety approvals.</div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <span id="taskStatus" class="status-chip">IDLE</span>
+    <input id="goalInput" type="text" placeholder="Enter autonomous goal or live steering instruction…" />
+    <button id="runTaskBtn" class="emerald">Run Task</button>
+    <button id="steerBtn" class="primary">Steer</button>
+    <button id="pauseBtn" class="amber">Pause</button>
+    <button id="stopBtn" class="danger">Kill / Stop</button>
+  </footer>
+</div>
+
+<div id="ocrTooltip" class="ocr-tooltip"></div>
+
+<script>
+  const canvas = document.getElementById("previewCanvas");
+  const ctx = canvas.getContext("2d");
+  const canvasEmpty = document.getElementById("canvasEmpty");
+  const somToggle = document.getElementById("somToggle");
+  const ocrToggle = document.getElementById("ocrToggle");
+  const ocrTooltip = document.getElementById("ocrTooltip");
+  const winSelect = document.getElementById("winSelect");
+  const wsPill = document.getElementById("wsPill");
+  const sentinelEl = document.getElementById("sentinel");
+  const v3BadgeEl = document.getElementById("v3Badge");
+  const waterfallEl = document.getElementById("waterfall");
+  const traceListEl = document.getElementById("traceList");
+  const runnerPanelEl = document.getElementById("runnerPanel");
+  const runnerModeEl = document.getElementById("runnerMode");
+  const runnerInputEl = document.getElementById("runnerInput");
+  const runnerOutputEl = document.getElementById("runnerOutput");
+  const runnerMetaEl = document.getElementById("runnerMeta");
+  const tabTraceBtn = document.getElementById("tabTrace");
+  const tabRunnerBtn = document.getElementById("tabRunner");
+  const approvalsEl = document.getElementById("approvals");
+  const taskStatusEl = document.getElementById("taskStatus");
+  const pauseBtn = document.getElementById("pauseBtn");
+  const goalInput = document.getElementById("goalInput");
+
+  const RUNNER_TEMPLATES = {
+    run_steps: JSON.stringify({
+      hwnd: null,
+      steps: [{ wait: { ms: 50 } }],
+      observe: { include_image: false }
+    }, null, 2),
+    parallel_steps: JSON.stringify({
+      max_concurrency: 6,
+      jobs: [{ name: "job_1", steps: [{ wait: { ms: 30 } }] }]
+    }, null, 2),
+    macro_replay: JSON.stringify({
+      hwnd: null,
+      self_heal: true,
+      params: {},
+      macro: { version: 1, name: "demo", params: [], steps: [] }
+    }, null, 2),
+  };
+
+  let lastFrame = null;
+  let lastOcr = null;
+  let ocrBoxes = [];
+  let currentStatus = "idle";
+  let ws = null;
+  let runnerDirty = false;
+  const imgObj = new Image();
+  imgObj.onload = () => drawFrame();
+
+  function esc(val) {
+    return String(val ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function extractOcrWords(ocrData) {
+    if (!ocrData || !Array.isArray(ocrData.lines)) return [];
+    const words = [];
+    ocrData.lines.forEach((line) => {
+      if (Array.isArray(line.words) && line.words.length) {
+        line.words.forEach((w) => {
+          if (Array.isArray(w.window_rel_rect) && w.window_rel_rect.length === 4) {
+            words.push({
+              text: w.text || "",
+              rect: w.window_rel_rect,
+              line: line.text || "",
+              lang: ocrData.language || "auto",
+            });
+          }
+        });
+      } else if (Array.isArray(line.window_rel_rect) && line.window_rel_rect.length === 4) {
+        words.push({
+          text: line.text || "",
+          rect: line.window_rel_rect,
+          line: line.text || "",
+          lang: ocrData.language || "auto",
+        });
+      }
+    });
+    return words;
+  }
+
+  function drawFrame() {
+    if (!lastFrame) return;
+    const b64 = (somToggle.checked && lastFrame.som_image_b64) ? lastFrame.som_image_b64 : lastFrame.image_b64;
+    if (b64) {
+      if (canvas.width !== (lastFrame.width || 960)) canvas.width = lastFrame.width || 960;
+      if (canvas.height !== (lastFrame.height || 540)) canvas.height = lastFrame.height || 540;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(imgObj, 0, 0, canvas.width, canvas.height);
+      canvasEmpty.style.display = "none";
+    }
+    const sx = lastFrame.scale_x || 1;
+    const sy = lastFrame.scale_y || 1;
+
+    if (somToggle.checked && Array.isArray(lastFrame.elements) && !lastFrame.som_image_b64) {
+      ctx.save();
+      ctx.font = "bold 11px monospace";
+      lastFrame.elements.forEach((el, idx) => {
+        const r = el.window_rel_rect || [];
+        if (r.length !== 4 || r[2] <= 0 || r[3] <= 0) return;
+        const x = r[0] * sx, y = r[1] * sy, w = r[2] * sx, h = r[3] * sy;
+        ctx.strokeStyle = "#10e392";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(x, y, w, h);
+        const tag = String(el.som_id || idx + 1);
+        const tw = ctx.measureText(tag).width + 6;
+        ctx.fillStyle = "#10e392";
+        ctx.fillRect(x, Math.max(0, y - 14), tw, 14);
+        ctx.fillStyle = "#04110b";
+        ctx.fillText(tag, x + 3, Math.max(10, y - 3));
+      });
+      ctx.restore();
+    }
+
+    ocrBoxes = [];
+    if (ocrToggle.checked && lastOcr && (!lastFrame.hwnd || !lastOcr.hwnd || lastOcr.hwnd === lastFrame.hwnd)) {
+      const words = extractOcrWords(lastOcr);
+      ctx.save();
+      ctx.strokeStyle = "#38bdf8";
+      ctx.fillStyle = "rgba(56, 189, 248, 0.14)";
+      ctx.lineWidth = 1.25;
+      words.forEach((w) => {
+        const [rx, ry, rw, rh] = w.rect;
+        if (rw <= 0 || rh <= 0) return;
+        const x = rx * sx, y = ry * sy, width = rw * sx, height = rh * sy;
+        ctx.fillRect(x, y, width, height);
+        ctx.strokeRect(x, y, width, height);
+        ocrBoxes.push({ x, y, w: width, h: height, raw: w.rect, text: w.text, lang: w.lang });
+      });
+      ctx.restore();
+    }
+  }
+
+  canvas.addEventListener("mousemove", (ev) => {
+    if (!ocrToggle.checked || !ocrBoxes.length) {
+      ocrTooltip.style.display = "none";
+      return;
+    }
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const cx = ((ev.clientX - rect.left) / rect.width) * canvas.width;
+    const cy = ((ev.clientY - rect.top) / rect.height) * canvas.height;
+    let hit = null;
+    for (let i = ocrBoxes.length - 1; i >= 0; i--) {
+      const b = ocrBoxes[i];
+      if (cx >= b.x && cx <= b.x + b.w && cy >= b.y && cy <= b.y + b.h) {
+        hit = b;
+        break;
+      }
+    }
+    if (!hit) {
+      ocrTooltip.style.display = "none";
+      return;
+    }
+    ocrTooltip.textContent = `${hit.text}\n[${hit.lang}] (${hit.raw.join(", ")})`;
+    ocrTooltip.style.left = `${Math.min(window.innerWidth - 260, ev.clientX + 12)}px`;
+    ocrTooltip.style.top = `${Math.min(window.innerHeight - 64, ev.clientY + 12)}px`;
+    ocrTooltip.style.display = "block";
+  });
+  canvas.addEventListener("mouseleave", () => {
+    ocrTooltip.style.display = "none";
+  });
+
+  function renderWaterfall(latency) {
+    const stages = (latency && latency.stages) || {};
+    const order = ["capture", "tree", "som", "ground", "act", "total"];
+    const maxScale = 2800;
+    let html = "";
+    order.forEach((name) => {
+      const s = stages[name] || { latest_ms: 0, baseline_ms: 0 };
+      const liveW = Math.min(100, (s.latest_ms / maxScale) * 100);
+      const baseW = Math.min(100, (s.baseline_ms / maxScale) * 100);
+      html += `
+        <div class="wf-row">
+          <span class="muted">${esc(name)}</span>
+          <div class="wf-track">
+            <div class="wf-base" style="width:${baseW}%"></div>
+            <div class="wf-live" style="width:${liveW}%"></div>
+          </div>
+          <span class="wf-val">${Number(s.latest_ms || 0).toFixed(1)}<span class="muted"> / ${Number(s.baseline_ms || 0).toFixed(0)}ms</span></span>
+        </div>`;
+    });
+    html += `<div class="wf-legend"><span>■ Shadow-CUA live</span><span>▒ Legacy CUA baseline (2790ms)</span></div>`;
+    waterfallEl.innerHTML = html;
+
+    const total = stages.total ? stages.total.latest_ms : 0;
+    const base = stages.total ? stages.total.baseline_ms : 2790;
+    document.getElementById("speedupBadge").textContent =
+      total > 0 ? `${(base / total).toFixed(1)}× FASTER` : "—";
+  }
+
+  function renderSnapshot(snap) {
+    if (!snap) return;
+
+    // Sentinel
+    const sent = snap.sentinel || {};
+    const zero = sent.zero_interference !== false;
+    const cursorSteals = sent.focus_steals ? sent.cursor_moves_observed : 0;
+    sentinelEl.className = "sentinel" + (zero ? "" : " alert");
+    sentinelEl.textContent =
+      `${cursorSteals} CURSOR STEALS · ${sent.focus_steals || 0} FOCUS STEALS · ${sent.clipboard_mutations || 0} CLIPBOARD MUTATIONS`;
+
+    // v3 Telemetry badge
+    const v3 = snap.v3 || {};
+    const treeSource = v3.tree_source || (snap.frame && snap.frame.tree_source) || "-";
+    const ocrMs = Number(v3.ocr_ms || (snap.frame && snap.frame.ocr_ms) || 0);
+    if (v3.ocr) lastOcr = v3.ocr;
+    v3BadgeEl.className = "v3-badge" + (zero ? "" : " alert");
+    v3BadgeEl.textContent =
+      `TREE: ${treeSource} · OCR: ${ocrMs > 0 ? ocrMs.toFixed(1) + "ms" : "-"} · ${zero ? "0I CLEAN" : "INTERFERED"}`;
+
+    // Frame
+    if (snap.frame) {
+      lastFrame = snap.frame;
+      document.getElementById("targetLabel").textContent =
+        snap.frame.hwnd ? `HWND ${snap.frame.hwnd}` : (snap.frame.backend || "NO TARGET");
+      document.getElementById("metaBackend").textContent = `backend: ${snap.frame.backend || "-"}`;
+      document.getElementById("metaTreeSource").textContent = `tree_source: ${treeSource}`;
+      document.getElementById("metaRes").textContent = `res: ${snap.frame.width || 0}×${snap.frame.height || 0}`;
+      document.getElementById("metaCap").textContent = `capture: ${(snap.frame.capture_ms || 0).toFixed(1)}ms`;
+      document.getElementById("metaTree").textContent = `tree: ${(snap.frame.tree_ms || 0).toFixed(1)}ms`;
+      document.getElementById("metaOcr").textContent = `ocr: ${ocrMs > 0 ? ocrMs.toFixed(1) + "ms" : "-"}`;
+      document.getElementById("metaEls").textContent = `elements: ${(snap.frame.elements || []).length}`;
+      const b64 = (somToggle.checked && snap.frame.som_image_b64) ? snap.frame.som_image_b64 : snap.frame.image_b64;
+      if (b64) {
+        const prefix = b64.startsWith("iVBOR") ? "data:image/png;base64," : "data:image/jpeg;base64,";
+        imgObj.src = prefix + b64;
+      } else {
+        drawFrame();
+      }
+    }
+
+    // Latency
+    renderWaterfall(snap.latency);
+
+    // Trace
+    const traces = (sent.recent_traces || []).slice().reverse();
+    document.getElementById("traceCount").textContent = `${sent.total_actions || 0} actions`;
+    if (traces.length) {
+      traceListEl.innerHTML = traces.map((t) => `
+        <div class="trace-item">
+          <span class="badge">${esc(t.backend || "?")}</span>
+          <span>${esc(t.action || "op")} ${t.detail ? `<span class="muted">(${esc(t.detail)})</span>` : ""}</span>
+          <span class="muted" style="text-align:right">${Number(t.latency_ms || 0).toFixed(1)}ms</span>
+          <span class="badge ${t.ok ? "ok" : "fail"}">${t.ok ? "✓" : "✕"}</span>
+        </div>`).join("");
+    }
+
+    // Approvals
+    const approvals = snap.approvals || [];
+    document.getElementById("approvalCount").textContent = `${approvals.length} pending`;
+    if (!approvals.length) {
+      approvalsEl.innerHTML = `<div class="muted">No pending safety approvals.</div>`;
+    } else {
+      approvalsEl.innerHTML = approvals.map((a) => `
+        <div class="approval-card">
+          <div><strong style="color:#fcd34d">${esc(String(a.risk || "high_risk").toUpperCase())}</strong> — ${esc(a.reason)}</div>
+          <div class="muted">${esc(JSON.stringify(a.action).slice(0, 140))}</div>
+          <div class="approval-actions">
+            <button class="danger" onclick="resolveApproval('${esc(a.id)}', false)">Reject</button>
+            <button class="emerald" onclick="resolveApproval('${esc(a.id)}', true)">Approve</button>
+          </div>
+        </div>`).join("");
+    }
+
+    // Task status
+    if (snap.task) {
+      currentStatus = snap.task.status || "idle";
+      taskStatusEl.textContent = currentStatus.toUpperCase();
+      pauseBtn.textContent = currentStatus === "paused" ? "Resume" : "Pause";
+    }
+  }
+
+  async function resolveApproval(id, approve) {
+    await fetch(`/api/safety/${approve ? "approve" : "reject"}/${encodeURIComponent(id)}`, { method: "POST" });
+  }
+
+  async function loadWindows() {
+    const res = await fetch("/api/windows");
+    const data = await res.json();
+    const prev = winSelect.value;
+    winSelect.innerHTML = `<option value="">Select window…</option>` +
+      (data.windows || []).map((w) =>
+        `<option value="${esc(w.hwnd)}">[${esc(w.hwnd)}] ${esc(w.process_name || "")} — ${esc((w.title || "").slice(0, 42))}</option>`
+      ).join("");
+    if (prev) winSelect.value = prev;
+  }
+
+  async function doObserve() {
+    const hwnd = winSelect.value ? Number(winSelect.value) : null;
+    await fetch("/api/observe", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        hwnd,
+        include_som: somToggle.checked,
+        include_image: true,
+        prefer_fast_win32: true,
+      }),
+    });
+    if (ocrToggle.checked) {
+      await fetchOcr();
+    }
+  }
+
+  async function fetchOcr() {
+    const hwnd = winSelect.value ? Number(winSelect.value) : (lastFrame && lastFrame.hwnd ? lastFrame.hwnd : null);
+    if (!hwnd) return;
+    try {
+      const res = await fetch("/api/ocr", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ hwnd, lang: "auto" }),
+      });
+      const data = await res.json();
+      if (data && data.ok) {
+        lastOcr = data;
+        drawFrame();
+      }
+    } catch (_) {}
+  }
+
+  function setActiveTab(tab) {
+    const isRunner = tab === "runner";
+    tabTraceBtn.classList.toggle("active", !isRunner);
+    tabRunnerBtn.classList.toggle("active", isRunner);
+    traceListEl.style.display = isRunner ? "none" : "flex";
+    runnerPanelEl.classList.toggle("active", isRunner);
+  }
+
+  async function executeQuickRunner() {
+    const mode = runnerModeEl.value;
+    const ep = mode === "parallel_steps"
+      ? "/api/parallel_steps"
+      : (mode === "macro_replay" ? "/api/macro/replay" : "/api/run_steps");
+    let bodyObj;
+    try {
+      bodyObj = JSON.parse(runnerInputEl.value || "{}");
+    } catch (err) {
+      runnerOutputEl.className = "runner-output err";
+      runnerOutputEl.textContent = `JSON parse error: ${err.message}`;
+      return;
+    }
+    const selectedHwnd = winSelect.value ? Number(winSelect.value) : null;
+    if (selectedHwnd && mode !== "parallel_steps" && (bodyObj.hwnd === null || bodyObj.hwnd === undefined)) {
+      bodyObj.hwnd = selectedHwnd;
+    }
+    runnerMetaEl.textContent = "running…";
+    const t0 = performance.now();
+    try {
+      const res = await fetch(ep, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(bodyObj),
+      });
+      const data = await res.json();
+      const dt = (performance.now() - t0).toFixed(1);
+      const ok = res.ok && data.ok !== false;
+      runnerMetaEl.textContent = `${ok ? "OK" : "ERR"} · ${dt}ms`;
+      runnerOutputEl.className = "runner-output" + (ok ? "" : " err");
+      runnerOutputEl.textContent = JSON.stringify(data, null, 2);
+    } catch (err) {
+      runnerMetaEl.textContent = "FAIL";
+      runnerOutputEl.className = "runner-output err";
+      runnerOutputEl.textContent = String(err);
+    }
+  }
+
+  function connectWs() {
+    const proto = location.protocol === "https:" ? "wss:" : "ws:";
+    ws = new WebSocket(`${proto}//${location.host}/ws/stream`);
+    ws.onopen = () => {
+      wsPill.textContent = "WS: LIVE";
+      wsPill.className = "ws-pill live";
+    };
+    ws.onmessage = (ev) => renderSnapshot(JSON.parse(ev.data));
+    ws.onclose = () => {
+      wsPill.textContent = "WS: RETRY";
+      wsPill.className = "ws-pill";
+      setTimeout(connectWs, 1500);
+    };
+  }
+
+  tabTraceBtn.onclick = () => setActiveTab("trace");
+  tabRunnerBtn.onclick = () => setActiveTab("runner");
+  runnerInputEl.value = RUNNER_TEMPLATES.run_steps;
+  runnerInputEl.addEventListener("input", () => { runnerDirty = true; });
+  runnerModeEl.onchange = () => {
+    if (!runnerDirty || confirm("Replace editor JSON with template for " + runnerModeEl.value + "?")) {
+      runnerInputEl.value = RUNNER_TEMPLATES[runnerModeEl.value] || "{}";
+      runnerDirty = false;
+    }
+  };
+  document.getElementById("runQuickBtn").onclick = executeQuickRunner;
+
+  document.getElementById("refreshWinsBtn").onclick = loadWindows;
+  document.getElementById("observeBtn").onclick = doObserve;
+  winSelect.onchange = () => {
+    lastOcr = null;
+    ocrTooltip.style.display = "none";
+    const hwnd = winSelect.value ? Number(winSelect.value) : null;
+    document.getElementById("targetLabel").textContent = hwnd ? `HWND ${hwnd}` : "NO TARGET";
+    if (hwnd) doObserve();
+  };
+  somToggle.onchange = () => {
+    if (!lastFrame) return;
+    const b64 = (somToggle.checked && lastFrame.som_image_b64) ? lastFrame.som_image_b64 : lastFrame.image_b64;
+    if (b64) imgObj.src = (b64.startsWith("iVBOR") ? "data:image/png;base64," : "data:image/jpeg;base64,") + b64;
+    else drawFrame();
+  };
+  ocrToggle.onchange = async () => {
+    ocrTooltip.style.display = "none";
+    if (ocrToggle.checked) {
+      await fetchOcr();
+    }
+    drawFrame();
+  };
+
+  document.getElementById("runTaskBtn").onclick = async () => {
+    const goal = goalInput.value.trim();
+    if (!goal) return;
+    const hwnd = winSelect.value ? Number(winSelect.value) : null;
+    await fetch("/api/task/start", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ goal, hwnd }),
+    });
+  };
+  document.getElementById("steerBtn").onclick = async () => {
+    const message = goalInput.value.trim();
+    if (!message) return;
+    await fetch("/api/task/steer", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message }),
+    });
+    goalInput.value = "";
+  };
+  pauseBtn.onclick = async () => {
+    const ep = currentStatus === "paused" ? "/api/task/resume" : "/api/task/pause";
+    await fetch(ep, { method: "POST" });
+  };
+  document.getElementById("stopBtn").onclick = async () => {
+    await fetch("/api/task/stop", { method: "POST" });
+  };
+
+  renderWaterfall({});
+  loadWindows().catch(() => {});
+  connectWs();
+</script>
+</body>
+</html>

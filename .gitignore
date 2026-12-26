@@ -1,0 +1,30 @@
+# Python
+.venv/
+venv/
+env/
+**/__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Rust
+crates/shadow-native/target/
+**/*.rs.bk
+
+# Environment, secrets, logs & scratch
+.env
+.env.*
+*.log
+*.tmp
+scratch/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

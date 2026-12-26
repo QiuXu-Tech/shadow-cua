@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shadow-CUA CDP Benchmark Fixture</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #263449;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --success: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    header h1 { margin: 0; font-size: 20px; }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #0c4a6e;
+      color: #bae6fd;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .card h2 {
+      margin: 0 0 12px 0;
+      font-size: 15px;
+      color: var(--accent);
+    }
+    .field { margin-bottom: 10px; }
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input[type="text"], input[type="email"], select, textarea {
+      width: 100%;
+      padding: 7px 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 13px;
+    }
+    textarea { min-height: 58px; resize: vertical; }
+    .inline-group {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 6px;
+    }
+    .inline-group label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    button {
+      padding: 7px 13px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled) { border-color: var(--accent); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button.primary { background: #0284c7; border-color: #0369a1; }
+    button.success { background: #15803d; border-color: #166534; }
+    button.danger { background: #b91c1c; border-color: #991b1b; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+    th, td {
+      text-align: left;
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-weight: 600; }
+    tr.selected-row { background: rgba(56, 189, 248, 0.14); }
+    tr.done-row td.row-status { color: var(--success); font-weight: 600; }
+    .banner {
+      background: #172554;
+      border: 1px solid #1d4ed8;
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .status-strip {
+      display: flex;
+      gap: 18px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+    .status-strip strong { color: var(--text); }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      width: 400px;
+      max-width: 92vw;
+    }
+    .modal h3 { margin: 0 0 8px 0; }
+    #log-box {
+      max-height: 110px;
+      overflow-y: auto;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px;
+      font-family: Consolas, monospace;
+      font-size: 11px;
+      color: #cbd5e1;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Shadow-CUA CDP Benchmark Fixture</h1>
+      <div class="status-strip">
+        <span>Counter: <strong id="counter-display">0</strong></span>
+        <span>Actions: <strong id="actions-display">0</strong></span>
+        <span>Submissions: <strong id="submissions-display">0</strong></span>
+        <span>Last Action: <strong id="last-action-display">initialized</strong></span>
+      </div>
+    </div>
+    <span class="badge" id="status-badge">Ready</span>
+  </header>
+
+  <div id="info-banner" class="banner" style="display:none;">
+    Live banner toggled ON — zero host interference verified.
+  </div>
+
+  <div class="grid">
+    <!-- Multi-field form -->
+    <section class="card" aria-label="User Profile Form">
+      <h2>User Profile Form</h2>
+      <form id="profile-form">
+        <div class="field">
+          <label for="full-name">Full Name</label>
+          <input id="full-name" name="full_name" type="text" placeholder="Enter full name" aria-label="Full Name" />
+        </div>
+        <div class="field">
+          <label for="email">Email Address</label>
+          <input id="email" name="email" type="email" placeholder="name@example.com" aria-label="Email Address" />
+        </div>
+        <div class="grid" style="margin-bottom:0; gap:10px;">
+          <div class="field">
+            <label for="department">Department</label>
+            <select id="department" name="department" aria-label="Department">
+              <option value="engineering">Engineering</option>
+              <option value="research">Research</option>
+              <option value="security">Security</option>
+              <option value="operations">Operations</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="role-input">Role</label>
+            <input id="role-input" name="role" type="text" placeholder="Staff Engineer" aria-label="Role" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="bio">Bio Notes</label>
+          <textarea id="bio" name="bio" placeholder="Short summary" aria-label="Bio Notes"></textarea>
+        </div>
+        <div class="field">
+          <label>Priority</label>
+          <div class="inline-group">
+            <label><input type="radio" name="priority" id="prio-low" value="low" aria-label="Priority Low" /> Low</label>
+            <label><input type="radio" name="priority" id="prio-medium" value="medium" checked aria-label="Priority Medium" /> Medium</label>
+            <label><input type="radio" name="priority" id="prio-high" value="high" aria-label="Priority High" /> High</label>
+          </div>
+        </div>
+        <div class="field">
+          <div class="inline-group">
+            <label><input type="checkbox" id="chk-terms" aria-label="Accept Terms" /> Accept Terms</label>
+            <label><input type="checkbox" id="chk-updates" aria-label="Subscribe Updates" /> Subscribe Updates</label>
+            <label><input type="checkbox" id="chk-2fa" aria-label="Two-Factor Auth" /> Two-Factor Auth</label>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="primary" id="btn-submit">Submit Form</button>
+          <button type="button" id="btn-reset">Reset Form</button>
+          <button type="button" id="btn-preset">Apply Preset</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Actions, Async, Modal -->
+    <section class="card" aria-label="Controls and Workflows">
+      <h2>Actions, Async &amp; Modal</h2>
+      <div class="btn-row" style="margin-top:0;">
+        <button type="button" id="btn-inc">+1 Counter</button>
+        <button type="button" id="btn-dec">-1 Counter</button>
+        <button type="button" id="btn-toggle-banner">Toggle Banner</button>
+        <button type="button" class="danger" id="btn-delete-draft">Delete Draft</button>
+      </div>
+
+      <div class="field" style="margin-top:16px;">
+        <label>Async Background Job (250ms simulated delay)</label>
+        <div class="btn-row" style="margin-top:4px;">
+          <button type="button" class="success" id="btn-async-job">Run Async Job</button>
+          <span id="async-status" style="align-self:center; font-size:13px; color:var(--muted);">Idle</span>
+        </div>
+        <div id="async-result-slot" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="field" style="margin-top:16px;">
+        <label for="quick-note">Quick Note</label>
+        <div style="display:flex; gap:8px;">
+          <input id="quick-note" type="text" placeholder="Type quick note..." aria-label="Quick Note" />
+          <button type="button" id="btn-save-note">Save Note</button>
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:14px;">
+        <label>Action Log</label>
+        <div id="log-box" role="log" aria-label="Action Log"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Filterable table -->
+  <section class="card" aria-label="Filterable Benchmark Table">
+    <h2>Filterable Task Table</h2>
+    <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+      <input id="table-search" type="text" placeholder="Search tasks..." aria-label="Search Table" style="max-width:260px;" />
+      <select id="table-category" aria-label="Category Filter" style="max-width:180px;">
+        <option value="all">All Categories</option>
+        <option value="core">Core</option>
+        <option value="cdp">CDP</option>
+        <option value="security">Security</option>
+      </select>
+      <label style="display:inline-flex; align-items:center; gap:6px; margin:0; color:var(--text);">
+        <input type="checkbox" id="chk-show-completed" checked aria-label="Show Completed" /> Show Completed
+      </label>
+      <button type="button" id="btn-clear-filter">Clear Filter</button>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Task Name</th>
+          <th>Category</th>
+          <th>Status</th>
+          <th>Score</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="table-body"></tbody>
+    </table>
+  </section>
+
+  <!-- Modal Confirmation Dialog -->
+  <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <h3 id="modal-title">Confirm Draft Deletion</h3>
+      <p style="color:var(--muted); font-size:13px;">Are you sure you want to permanently delete the current draft?</p>
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button type="button" id="btn-modal-cancel">Cancel Delete</button>
+        <button type="button" class="danger" id="btn-modal-confirm">Confirm Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const INITIAL_ROWS = [
+        { id: "T-01", name: "Native WGC Capture", category: "core", status: "open", score: 98 },
+        { id: "T-02", name: "UIA Tree Cache", category: "core", status: "open", score: 96 },
+        { id: "T-03", name: "CDP Screencast Buffer", category: "cdp", status: "open", score: 99 },
+        { id: "T-04", name: "DOM Shadow ID Grounder", category: "cdp", status: "open", score: 97 },
+        { id: "T-05", name: "Zero Focus Audit", category: "security", status: "open", score: 100 },
+        { id: "T-06", name: "Clipboard Sentinel", category: "security", status: "open", score: 100 },
+        { id: "T-07", name: "SoM Overlay Pack", category: "core", status: "completed", score: 95 },
+        { id: "T-08", name: "Modal Action Flow", category: "cdp", status: "open", score: 94 }
+      ];
+
+      let state = {
+        counter: 0,
+        action_count: 0,
+        submissions: 0,
+        last_submission: null,
+        last_action: "initialized",
+        banner_visible: false,
+        modal_open: false,
+        draft_deleted_count: 0,
+        modal_cancel_count: 0,
+        saved_notes: [],
+        async_job_status: "idle",
+        async_job_runs: 0,
+        report_downloaded: false,
+        selected_row_ids: [],
+        rows: INITIAL_ROWS.map(r => Object.assign({}, r)),
+        log: []
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function record(action, detail) {
+        state.action_count += 1;
+        state.last_action = detail ? `${action}: ${detail}` : action;
+        state.log.push(`[${state.action_count}] ${state.last_action}`);
+        if (state.log.length > 120) state.log = state.log.slice(-120);
+        updateDisplays();
+      }
+
+      function updateDisplays() {
+        $("counter-display").textContent = String(state.counter);
+        $("actions-display").textContent = String(state.action_count);
+        $("submissions-display").textContent = String(state.submissions);
+        $("last-action-display").textContent = state.last_action;
+        $("info-banner").style.display = state.banner_visible ? "block" : "none";
+        $("confirm-modal").classList.toggle("open", state.modal_open);
+        const logBox = $("log-box");
+        logBox.textContent = state.log.slice(-10).join("\n");
+        logBox.scrollTop = logBox.scrollHeight;
+      }
+
+      function getFilteredRows() {
+        const q = $("table-search").value.trim().toLowerCase();
+        const cat = $("table-category").value;
+        const showCompleted = $("chk-show-completed").checked;
+        return state.rows.filter(r => {
+          if (cat !== "all" && r.category !== cat) return false;
+          if (!showCompleted && r.status === "completed") return false;
+          if (q && !(`${r.id} ${r.name} ${r.category}`.toLowerCase().includes(q))) return false;
+          return true;
+        });
+      }
+
+      function renderTable() {
+        const tbody = $("table-body");
+        tbody.innerHTML = "";
+        for (const r of getFilteredRows()) {
+          const tr = document.createElement("tr");
+          if (state.selected_row_ids.includes(r.id)) tr.classList.add("selected-row");
+          if (r.status === "completed") tr.classList.add("done-row");
+          tr.innerHTML = `
+            <td>${r.id}</td>
+            <td>${r.name}</td>
+            <td>${r.category}</td>
+            <td class="row-status">${r.status}</td>
+            <td>${r.score}</td>
+            <td>
+              <button type="button" data-action="select" data-id="${r.id}" aria-label="Select ${r.id}">Select ${r.id}</button>
+              <button type="button" data-action="done" data-id="${r.id}" aria-label="Complete ${r.id}">Complete ${r.id}</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        }
+        tbody.querySelectorAll("button").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-id");
+            const action = btn.getAttribute("data-action");
+            if (action === "select") {
+              if (!state.selected_row_ids.includes(id)) state.selected_row_ids.push(id);
+              record("row_select", id);
+            } else if (action === "done") {
+              const row = state.rows.find(x => x.id === id);
+              if (row) row.status = "completed";
+              record("row_complete", id);
+            }
+            renderTable();
+          });
+        });
+      }
+
+      function getPriority() {
+        const checked = document.querySelector('input[name="priority"]:checked');
+        return checked ? checked.value : "medium";
+      }
+
+      // Wire controls
+      $("profile-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        state.submissions += 1;
+        state.last_submission = {
+          full_name: $("full-name").value,
+          email: $("email").value,
+          department: $("department").value,
+          role: $("role-input").value,
+          bio: $("bio").value,
+          priority: getPriority(),
+          accept_terms: $("chk-terms").checked,
+          subscribe_updates: $("chk-updates").checked,
+          two_factor: $("chk-2fa").checked
+        };
+        $("status-badge").textContent = `Submitted #${state.submissions}`;
+        record("submit_form", state.last_submission.full_name || "empty");
+      });
+
+      $("btn-reset").addEventListener("click", () => {
+        $("full-name").value = "";
+        $("email").value = "";
+        $("department").value = "engineering";
+        $("role-input").value = "";
+        $("bio").value = "";
+        $("prio-medium").checked = true;
+        $("chk-terms").checked = false;
+        $("chk-updates").checked = false;
+        $("chk-2fa").checked = false;
+        record("reset_form");
+      });
+
+      $("btn-preset").addEventListener("click", () => {
+        $("full-name").value = "Ada Lovelace";
+        $("email").value = "ada@shadowcua.dev";
+        $("department").value = "research";
+        $("role-input").value = "Principal Architect";
+        $("prio-high").checked = true;
+        $("chk-terms").checked = true;
+        $("chk-2fa").checked = true;
+        record("apply_preset", "Ada Lovelace");
+      });
+
+      $("btn-inc").addEventListener("click", () => { state.counter += 1; record("increment", String(state.counter)); });
+      $("btn-dec").addEventListener("click", () => { state.counter -= 1; record("decrement", String(state.counter)); });
+      $("btn-toggle-banner").addEventListener("click", () => {
+        state.banner_visible = !state.banner_visible;
+        record("toggle_banner", String(state.banner_visible));
+      });
+
+      $("btn-delete-draft").addEventListener("click", () => {
+        state.modal_open = true;
+        record("open_modal", "delete_draft");
+      });
+      $("btn-modal-cancel").addEventListener("click", () => {
+        state.modal_open = false;
+        state.modal_cancel_count += 1;
+        record("modal_cancel");
+      });
+      $("btn-modal-confirm").addEventListener("click", () => {
+        state.modal_open = false;
+        state.draft_deleted_count += 1;
+        record("modal_confirm", String(state.draft_deleted_count));
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && state.modal_open) {
+          state.modal_open = false;
+          state.modal_cancel_count += 1;
+          record("modal_escape");
+        }
+      });
+
+      $("btn-async-job").addEventListener("click", () => {
+        const btn = $("btn-async-job");
+        btn.disabled = true;
+        state.async_job_status = "running";
+        $("async-status").textContent = "Running...";
+        $("status-badge").textContent = "Async Running";
+        record("async_start");
+        setTimeout(() => {
+          btn.disabled = false;
+          state.async_job_status = "completed";
+          state.async_job_runs += 1;
+          $("async-status").textContent = `Completed (#${state.async_job_runs})`;
+          $("status-badge").textContent = "Async Done";
+          const slot = $("async-result-slot");
+          slot.innerHTML = `<button type="button" id="btn-download-report" class="primary">Download Report</button>`;
+          $("btn-download-report").addEventListener("click", () => {
+            state.report_downloaded = true;
+            record("download_report");
+          });
+          record("async_complete", String(state.async_job_runs));
+        }, 250);
+      });
+
+      $("btn-save-note").addEventListener("click", () => {
+        const val = $("quick-note").value.trim();
+        if (val) state.saved_notes.push(val);
+        record("save_note", val);
+      });
+
+      ["full-name", "email", "role-input", "bio"].forEach(id => {
+        $(id).addEventListener("input", () => record("input", id));
+      });
+      $("department").addEventListener("change", () => record("select_department", $("department").value));
+      ["chk-terms", "chk-updates", "chk-2fa"].forEach(id => {
+        $(id).addEventListener("change", () => record("toggle", `${id}=${$(id).checked}`));
+      });
+      document.querySelectorAll('input[name="priority"]').forEach(el => {
+        el.addEventListener("change", () => record("priority", el.value));
+      });
+
+      $("table-search").addEventListener("input", () => { renderTable(); record("table_search", $("table-search").value); });
+      $("table-category").addEventListener("change", () => { renderTable(); record("table_category", $("table-category").value); });
+      $("chk-show-completed").addEventListener("change", () => { renderTable(); record("show_completed", String($("chk-show-completed").checked)); });
+      $("btn-clear-filter").addEventListener("click", () => {
+        $("table-search").value = "";
+        $("table-category").value = "all";
+        $("chk-show-completed").checked = true;
+        renderTable();
+        record("clear_filter");
+      });
+
+      function resetAll() {
+        $("full-name").value = "";
+        $("email").value = "";
+        $("department").value = "engineering";
+        $("role-input").value = "";
+        $("bio").value = "";
+        $("quick-note").value = "";
+        $("prio-medium").checked = true;
+        $("chk-terms").checked = false;
+        $("chk-updates").checked = false;
+        $("chk-2fa").checked = false;
+        $("table-search").value = "";
+        $("table-category").value = "all";
+        $("chk-show-completed").checked = true;
+        $("async-result-slot").innerHTML = "";
+        $("async-status").textContent = "Idle";
+        $("status-badge").textContent = "Ready";
+        state = {
+          counter: 0,
+          action_count: 0,
+          submissions: 0,
+          last_submission: null,
+          last_action: "reset",
+          banner_visible: false,
+          modal_open: false,
+          draft_deleted_count: 0,
+          modal_cancel_count: 0,
+          saved_notes: [],
+          async_job_status: "idle",
+          async_job_runs: 0,
+          report_downloaded: false,
+          selected_row_ids: [],
+          rows: INITIAL_ROWS.map(r => Object.assign({}, r)),
+          log: []
+        };
+        renderTable();
+        updateDisplays();
+      }
+
+      Object.defineProperty(window, "__BENCH_STATE__", {
+        get: function () {
+          return {
+            full_name: $("full-name").value,
+            email: $("email").value,
+            department: $("department").value,
+            role: $("role-input").value,
+            bio: $("bio").value,
+            priority: getPriority(),
+            accept_terms: $("chk-terms").checked,
+            subscribe_updates: $("chk-updates").checked,
+            two_factor: $("chk-2fa").checked,
+            quick_note: $("quick-note").value,
+            table_search: $("table-search").value,
+            table_category: $("table-category").value,
+            show_completed: $("chk-show-completed").checked,
+            visible_row_ids: getFilteredRows().map(r => r.id),
+            completed_row_ids: state.rows.filter(r => r.status === "completed").map(r => r.id),
+            selected_row_ids: state.selected_row_ids.slice(),
+            counter: state.counter,
+            action_count: state.action_count,
+            submissions: state.submissions,
+            last_submission: state.last_submission,
+            last_action: state.last_action,
+            banner_visible: state.banner_visible,
+            modal_open: state.modal_open,
+            draft_deleted_count: state.draft_deleted_count,
+            modal_cancel_count: state.modal_cancel_count,
+            saved_notes: state.saved_notes.slice(),
+            async_job_status: state.async_job_status,
+            async_job_runs: state.async_job_runs,
+            report_downloaded: state.report_downloaded,
+            log_tail: state.log.slice(-10)
+          };
+        }
+      });
+      window.__BENCH_RESET__ = resetAll;
+
+      renderTable();
+      updateDisplays();
+    })();
+  </script>
+</body>
+</html>

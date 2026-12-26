@@ -1,0 +1,741 @@
+{
+  "timestamp_utc": "2026-12-25T18:47:11.812972+00:00",
+  "zero_interference": {
+    "static_scan": {
+      "files_scanned": 41,
+      "isolated_opt_in_modules": [
+        "crates\\shadow-native\\src\\clipboard.rs",
+        "crates\\shadow-native\\src\\foreground_escalate.rs"
+      ],
+      "code_hits": [],
+      "code_hit_count": 0,
+      "literal_or_comment_mentions": [
+        {
+          "file": "crates\\shadow-native\\src\\bg_input.rs",
+          "line": 2,
+          "api": "SendInput"
+        },
+        {
+          "file": "crates\\shadow-native\\src\\bg_input.rs",
+          "line": 2,
+          "api": "SetCursorPos"
+        },
+        {
+          "file": "crates\\shadow-native\\src\\bg_input.rs",
+          "line": 2,
+          "api": "mouse_event"
+        },
+        {
+          "file": "crates\\shadow-native\\src\\bg_input.rs",
+          "line": 2,
+          "api": "keybd_event"
+        },
+        {
+          "file": "crates\\shadow-native\\src\\bg_input.rs",
+          "line": 2,
+          "api": "SetForegroundWindow"
+        },
+        {
+          "file": "crates\\shadow-native\\src\\bg_input.rs",
+          "line": 3,
+          "api": "BringWindowToTop"
+        },
+        {
+          "file": "crates\\shadow-native\\src\\bg_input.rs",
+          "line": 3,
+          "api": "SetActiveWindow"
+        },
+        {
+          "file": "crates\\shadow-native\\src\\bg_input.rs",
+          "line": 3,
+          "api": "SwitchToThisWindow"
+        },
+        {
+          "file": "crates\\shadow-native\\src\\bg_input.rs",
+          "line": 3,
+          "api": "OpenClipboard"
+        },
+        {
+          "file": "crates\\shadow-native\\src\\bg_input.rs",
+          "line": 3,
+          "api": "SetClipboardData"
+        },
+        {
+          "file": "crates\\shadow-native\\src\\win32_tree.rs",
+          "line": 2,
+          "api": "SendInput"
+        },
+        {
+          "file": "crates\\shadow-native\\src\\win32_tree.rs",
+          "line": 2,
+          "api": "SetCursorPos"
+        },
+        {
+          "file": "crates\\shadow-native\\src\\win32_tree.rs",
+          "line": 2,
+          "api": "mouse_event"
+        },
+        {
+          "file": "crates\\shadow-native\\src\\win32_tree.rs",
+          "line": 2,
+          "api": "keybd_event"
+        },
+        {
+          "file": "crates\\shadow-native\\src\\win32_tree.rs",
+          "line": 2,
+          "api": "SetForegroundWindow"
+        },
+        {
+          "file": "crates\\shadow-native\\src\\win32_tree.rs",
+          "line": 3,
+          "api": "BringWindowToTop"
+        },
+        {
+          "file": "crates\\shadow-native\\src\\win32_tree.rs",
+          "line": 3,
+          "api": "SetActiveWindow"
+        },
+        {
+          "file": "crates\\shadow-native\\src\\win32_tree.rs",
+          "line": 3,
+          "api": "SwitchToThisWindow"
+        },
+        {
+          "file": "crates\\shadow-native\\src\\win32_tree.rs",
+          "line": 3,
+          "api": "OpenClipboard"
+        },
+        {
+          "file": "crates\\shadow-native\\src\\win32_tree.rs",
+          "line": 3,
+          "api": "SetClipboardData"
+        }
+      ],
+      "passed": true
+    },
+    "rpc_audits": {
+      "total": 230,
+      "focus_steals": 0,
+      "clipboard_mutations": 0,
+      "interfered_count": 0
+    }
+  },
+  "native_windows": {
+    "latencies": {
+      "capture_cold_ms": {
+        "n": 1,
+        "p50": 300.63,
+        "p95": 300.63,
+        "mean": 300.63,
+        "min": 300.63,
+        "max": 300.63
+      },
+      "capture_hot_ms": {
+        "n": 20,
+        "p50": 10.44,
+        "p95": 11.78,
+        "mean": 10.6,
+        "min": 8.9,
+        "max": 11.8
+      },
+      "win32_fast_tree_ms": {
+        "n": 15,
+        "p50": 2.4,
+        "p95": 3.61,
+        "mean": 2.5,
+        "min": 1.62,
+        "max": 3.68
+      },
+      "uia_tree_ms": {
+        "n": 15,
+        "p50": 134.99,
+        "p95": 297.49,
+        "mean": 167.05,
+        "min": 124.93,
+        "max": 471.88
+      },
+      "uia_act_ms": {
+        "n": 10,
+        "p50": 23.28,
+        "p95": 31.82,
+        "mean": 24.52,
+        "min": 18.04,
+        "max": 33.03
+      },
+      "bg_input_ms": {
+        "n": 10,
+        "p50": 0.75,
+        "p95": 1.51,
+        "mean": 0.87,
+        "min": 0.3,
+        "max": 1.58
+      },
+      "ocr_full_ms": {
+        "n": 5,
+        "p50": 83.25,
+        "p95": 99.71,
+        "mean": 86.79,
+        "min": 79.78,
+        "max": 102.74
+      },
+      "ocr_full_en_ms": {
+        "n": 5,
+        "p50": 19.72,
+        "p95": 21.15,
+        "mean": 19.89,
+        "min": 18.73,
+        "max": 21.28
+      },
+      "ocr_cropped_ms": {
+        "n": 5,
+        "p50": 30.92,
+        "p95": 31.85,
+        "mean": 31.06,
+        "min": 30.08,
+        "max": 31.9
+      },
+      "template_match_ms": {
+        "n": 5,
+        "p50": 27.75,
+        "p95": 32.73,
+        "mean": 28.84,
+        "min": 26.64,
+        "max": 33.71
+      },
+      "som_render_ms": {
+        "n": 15,
+        "p50": 15.52,
+        "p95": 17.65,
+        "mean": 15.41,
+        "min": 12.67,
+        "max": 17.65
+      },
+      "ground_local_ms": {
+        "n": 30,
+        "p50": 0.36,
+        "p95": 0.51,
+        "mean": 0.33,
+        "min": 0.0,
+        "max": 0.52
+      },
+      "full_loop_win32_ms": {
+        "n": 10,
+        "p50": 121.9,
+        "p95": 138.35,
+        "mean": 124.33,
+        "min": 115.32,
+        "max": 141.35
+      }
+    },
+    "capture_backends": {
+      "wgc": 21
+    },
+    "som_manifest_chars": 924,
+    "ocr_word_count": 57,
+    "ocr_en_word_count": 53,
+    "ocr_cropped_word_count": 7,
+    "accuracy": {
+      "passed": 32,
+      "total": 32,
+      "pct": 100.0,
+      "ops": [
+        {
+          "op": "T0: set Username via bg_input",
+          "category": "bg_input_text",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "T0: set Email via bg_input",
+          "category": "bg_input_text",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "T0: set Notes via bg_input",
+          "category": "bg_input_text",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "T0: toggle Enable Notifications (UIA)",
+          "category": "uia_toggle",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "T0: toggle Auto Save OFF (UIA)",
+          "category": "uia_toggle",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "T0: toggle Strict Mode ON (UIA)",
+          "category": "uia_toggle",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "T0: select Priority High (UIA)",
+          "category": "uia_radio",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "T0: click Increment #1 (UIA)",
+          "category": "uia_invoke",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "T0: click Increment #2 (bg_input)",
+          "category": "bg_input_click",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "T0: click Increment #3 (SoM ID)",
+          "category": "som_ground",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "T0: click Decrement (UIA)",
+          "category": "uia_invoke",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "T0: click Save Draft (UIA)",
+          "category": "uia_invoke",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "T0: click Apply Filter (bg_input)",
+          "category": "bg_input_click",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "T0: Submit Form (UIA)",
+          "category": "uia_invoke",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "T0: select Priority Low (bg_input)",
+          "category": "bg_input_click",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "T0: toggle Enable Notifications OFF (bg_input)",
+          "category": "bg_input_click",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "T0: Clear Fields (UIA)",
+          "category": "uia_invoke",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "T0: set Username via UIA set_value",
+          "category": "uia_value",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "T1: switch to Records tab",
+          "category": "tab_nav",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "T1: Select First record (UIA)",
+          "category": "uia_invoke",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "T1: Mark Complete (UIA)",
+          "category": "uia_invoke",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "T1: Archive Selected (bg_input)",
+          "category": "bg_input_click",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "T1: toggle Show Archived ON (UIA)",
+          "category": "uia_toggle",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "T1: Add Item (UIA)",
+          "category": "uia_invoke",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "T1: filter records to Gamma",
+          "category": "bg_input_text",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "T2: toggle Dark Theme ON (UIA)",
+          "category": "uia_toggle",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "T2: toggle Telemetry ON (UIA)",
+          "category": "uia_toggle",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "T2: toggle Hot Reload ON (UIA)",
+          "category": "uia_toggle",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "T2: select Mode Accurate (UIA)",
+          "category": "uia_radio",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "T2: set Endpoint via bg_input",
+          "category": "bg_input_text",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "T2: click Test Connection (UIA)",
+          "category": "uia_invoke",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "T2: click Ping Service (bg_input)",
+          "category": "bg_input_click",
+          "ok": true,
+          "error": ""
+        }
+      ]
+    },
+    "sentinel": {
+      "samples": 3427,
+      "effective_hz": 421.0,
+      "duration_s": 8.141,
+      "focus_change_count": 0,
+      "focus_steal_count": 0,
+      "clipboard_mutation_count": 0,
+      "cursor_move_count": 864,
+      "initial": {
+        "cursor": [
+          769,
+          838
+        ],
+        "foreground_hwnd": 1704694,
+        "clipboard_seq": 3771
+      },
+      "final": {
+        "cursor": [
+          98,
+          672
+        ],
+        "foreground_hwnd": 1704694,
+        "clipboard_seq": 3771
+      },
+      "zero_focus_steals": true,
+      "zero_clipboard_mutations": true,
+      "zero_cursor_moves": false
+    }
+  },
+  "cdp_web": {
+    "latencies": {
+      "cdp_screencast_hot_ms": {
+        "n": 20,
+        "p50": 0.0,
+        "p95": 0.0,
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.01
+      },
+      "cdp_observe_ms": {
+        "n": 15,
+        "p50": 1.95,
+        "p95": 3.35,
+        "mean": 2.16,
+        "min": 1.56,
+        "max": 5.41
+      },
+      "cdp_click_fast_ms": {
+        "n": 10,
+        "p50": 9.98,
+        "p95": 11.4,
+        "mean": 9.86,
+        "min": 7.36,
+        "max": 12.04
+      },
+      "cdp_click_ms": {
+        "n": 10,
+        "p50": 16.34,
+        "p95": 31.45,
+        "mean": 20.81,
+        "min": 14.08,
+        "max": 32.08
+      },
+      "cdp_type_ms": {
+        "n": 10,
+        "p50": 11.43,
+        "p95": 18.68,
+        "mean": 12.42,
+        "min": 6.9,
+        "max": 19.18
+      },
+      "full_loop_cdp_ms": {
+        "n": 10,
+        "p50": 30.39,
+        "p95": 33.74,
+        "mean": 28.88,
+        "min": 20.94,
+        "max": 34.76
+      }
+    },
+    "accuracy": {
+      "passed": 28,
+      "total": 28,
+      "pct": 100.0,
+      "ops": [
+        {
+          "op": "01 type Full Name",
+          "category": "form_text",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "02 type Email Address",
+          "category": "form_text",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "03 select Department=research",
+          "category": "select",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "04 type Role",
+          "category": "form_text",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "05 type Bio Notes",
+          "category": "form_textarea",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "06 radio Priority High",
+          "category": "radio",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "07 checkbox Accept Terms ON",
+          "category": "checkbox",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "08 checkbox Subscribe Updates ON",
+          "category": "checkbox",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "09 checkbox Two-Factor Auth ON",
+          "category": "checkbox",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "10 submit form",
+          "category": "button",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "11 apply preset",
+          "category": "button",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "12 reset form",
+          "category": "button",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "13 counter +1 #1",
+          "category": "button",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "14 counter +1 #2 (SoM)",
+          "category": "som_ground",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "15 counter -1",
+          "category": "button",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "16 toggle banner ON",
+          "category": "button",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "17 type Quick Note",
+          "category": "form_text",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "18 save Quick Note",
+          "category": "button",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "19 table search 'CDP'",
+          "category": "table_filter",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "20 clear table filter",
+          "category": "table_filter",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "21 category filter=security",
+          "category": "select",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "22 clear filter again",
+          "category": "table_filter",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "23 row Select T-02",
+          "category": "table_row",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "24 row Complete T-01",
+          "category": "table_row",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "25 open modal Delete Draft",
+          "category": "modal",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "26 cancel modal",
+          "category": "modal",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "27 re-open + confirm modal",
+          "category": "modal",
+          "ok": true,
+          "error": ""
+        },
+        {
+          "op": "28 async delayed job + dynamic report",
+          "category": "async_dynamic",
+          "ok": true,
+          "error": ""
+        }
+      ]
+    },
+    "sentinel": {
+      "samples": 1333,
+      "effective_hz": 433.2,
+      "duration_s": 3.077,
+      "focus_change_count": 0,
+      "focus_steal_count": 0,
+      "clipboard_mutation_count": 0,
+      "cursor_move_count": 0,
+      "initial": {
+        "cursor": [
+          98,
+          672
+        ],
+        "foreground_hwnd": 1704694,
+        "clipboard_seq": 3771
+      },
+      "final": {
+        "cursor": [
+          98,
+          672
+        ],
+        "foreground_hwnd": 1704694,
+        "clipboard_seq": 3771
+      },
+      "zero_focus_steals": true,
+      "zero_clipboard_mutations": true,
+      "zero_cursor_moves": true
+    }
+  },
+  "health_report": {
+    "latencies": {
+      "health_cold_ms": {
+        "n": 1,
+        "p50": 719.36,
+        "p95": 719.36,
+        "mean": 719.36,
+        "min": 719.36,
+        "max": 719.36
+      },
+      "health_warm_ms": {
+        "n": 5,
+        "p50": 0.0,
+        "p95": 0.01,
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.01
+      }
+    }
+  },
+  "orphan_processes": []
+}
